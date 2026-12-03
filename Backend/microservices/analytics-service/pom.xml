@@ -64,6 +64,13 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Communication synchrone avec MS3 Group -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+
+
         <!-- Swagger / OpenAPI -->
         <dependency>
             <groupId>org.springdoc</groupId>
