@@ -64,6 +64,7 @@
             <scope>test</scope>
         </dependency>
 
+
         <!-- Communication synchrone avec MS3 Group -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
