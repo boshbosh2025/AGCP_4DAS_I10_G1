@@ -35,6 +35,7 @@
             <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
         </dependency>
 
+
         <!-- Swagger / OpenAPI pour API Gateway WebFlux -->
         <dependency>
             <groupId>org.springdoc</groupId>
