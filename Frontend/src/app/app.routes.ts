@@ -1,0 +1,11 @@
+import {Routes} from '@angular/router';
+import {Dashboard} from './pages/dashboard/dashboard';
+import {Projects} from './pages/projects/projects';
+import {Groups} from './pages/groups/groups';
+import {Clustering} from './pages/clustering/clustering';
+import {Profiling} from './pages/profiling/profiling';
+import {Analytics} from './pages/analytics/analytics';
+import {Gamification} from './pages/gamification/gamification';
+import {Notifications} from './pages/notifications/notifications';
+import {Auth} from './pages/auth/auth';
+export const routes:Routes=[{path:'',redirectTo:'dashboard',pathMatch:'full'},{path:'dashboard',component:Dashboard},{path:'projects',component:Projects},{path:'groups',component:Groups},{path:'clustering',component:Clustering},{path:'profiling',component:Profiling},{path:'analytics',component:Analytics},{path:'gamification',component:Gamification},{path:'notifications',component:Notifications},{path:'auth',component:Auth},{path:'**',redirectTo:'dashboard'}];
