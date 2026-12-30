@@ -3,20 +3,20 @@ package com.agcp.group_service.client;
 import java.util.List;
 import java.util.Map;
 
-// Copie du "contrat" JSON de MS4 (memes noms de champs que schemas.py en Python)
+// Objets echanges avec MS4 (memes noms que les schemas Pydantic de schemas.py)
 public final class MlClusteringDtos {
 
     private MlClusteringDtos() {
     }
 
-    // ----- envoye a MS4 -----
+    // Envoye a MS4
     public record Student(String studentId, Map<String, Double> features) {
     }
 
-    public record Request(int groupSize, String strategy, List<Student> students) {
+    public record Request(int groupSize, String strategy, List<Student> students, String requestId) {
     }
 
-    // ----- recu de MS4 -----
+    // Recu de MS4
     public record Quality(Double diversity, Double balance, Double cohesion, Double score) {
     }
 

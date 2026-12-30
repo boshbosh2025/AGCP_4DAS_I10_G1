@@ -1,8 +1,7 @@
 """Schemas Pydantic : ils valident les donnees ET generent la documentation Swagger."""
 from datetime import datetime
 from enum import Enum
-from typing import Dict, List
-
+from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
 
 
@@ -21,10 +20,10 @@ class StudentProfile(BaseModel):
 
 
 class ClusteringRequest(BaseModel):
-    groupSize: int = Field(..., ge=2, le=10, examples=[3])     # taille entre 2 et 10
+    groupSize: int = Field(..., ge=2, le=10, examples=[3])
     strategy: Strategy = Strategy.HETEROGENE
-    students: List[StudentProfile] = Field(..., min_length=2)  # au moins 2 etudiants
-
+    students: List[StudentProfile] = Field(..., min_length=2)
+    requestId: Optional[str] = None   # id de la demande dans MS3 (renvoye dans l'evenement ClusteringCompleted)
 
 # ---------- ce que MS4 RENVOIE ----------
 

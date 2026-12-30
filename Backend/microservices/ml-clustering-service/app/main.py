@@ -6,6 +6,7 @@ import logging
 import os
 from contextlib import asynccontextmanager
 from typing import List
+from app.messaging import publish_clustering_completed
 
 from fastapi import FastAPI, HTTPException, status
 
@@ -74,6 +75,10 @@ def hello():
           tags=["ML Clustering"], summary="Former des groupes a partir des profils des etudiants",
           responses={400: {"description": "Donnees incoherentes (doublon, criteres differents, groupSize trop grand)"},
                      422: {"description": "Validation (groupSize hors 2..10, liste vide...)"}})
+@app.post("/api/ml/clusters", response_model=ClusteringResult, status_code=status.HTTP_201_CREATED,
+          tags=["ML Clustering"], summary="Former des groupes a partir des profils des etudiants",
+          responses={400: {"description": "Donnees incoherentes (doublon, criteres differents, groupSize trop grand)"},
+                     422: {"description": "Validation (groupSize hors 2..10, liste vide...)"}})
 def create_clusters(request: ClusteringRequest):
     try:
         algorithm, groups, global_score = build_groups(request)       # l'algorithme (clustering.py)
@@ -88,7 +93,11 @@ def create_clusters(request: ClusteringRequest):
         db.commit()
         db.refresh(run)
         log.info("Clustering %s : %d groupes, score global %.3f", run.id, len(groups), global_score)
-        return _to_result(run)
+        result = _to_result(run)
+
+    # Communication asynchrone : annoncer le resultat APRES l'enregistrement
+    publish_clustering_completed(result, request.requestId)
+    return result
 
 
 @app.get("/api/ml/runs", response_model=List[ClusteringResult], tags=["ML Clustering"],
