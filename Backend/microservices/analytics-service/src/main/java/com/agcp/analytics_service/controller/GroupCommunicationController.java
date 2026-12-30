@@ -2,12 +2,13 @@
 package com.agcp.analytics_service.controller;
 
 import com.agcp.analytics_service.client.GroupClient;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.agcp.analytics_service.dto.GroupInfoDTO;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
-@RequestMapping("/api/analytics")
+@RequestMapping("/api/analytics/communication")
 public class GroupCommunicationController {
 
     private final GroupClient groupClient;
@@ -16,8 +17,19 @@ public class GroupCommunicationController {
         this.groupClient = groupClient;
     }
 
-    @GetMapping("/group-hello")
-    public String getGroupHello() {
-        return groupClient.helloGroup();
+    @GetMapping("/groups")
+    public List<GroupInfoDTO> getGroups() {
+        return groupClient.getAllGroups();
+    }
+
+    @GetMapping("/groups/{id}")
+    public GroupInfoDTO getGroupById(@PathVariable String id) {
+        return groupClient.getGroupById(id);
+    }
+
+    @GetMapping("/projects/{projectId}/groups")
+    public List<GroupInfoDTO> getGroupsByProject(
+            @PathVariable String projectId) {
+        return groupClient.getGroupsByProject(projectId);
     }
 }
