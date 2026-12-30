@@ -1,0 +1,46 @@
+name: MS4 ml-clustering-service - CI/CD
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'Backend/microservices/ml-clustering-service/**'
+      - '.github/workflows/ms4-ml-clustering.yml'
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend/microservices/ml-clustering-service
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installer les dependances
+        run: pip install -r requirements.txt
+
+      - name: Verifier que le code se charge
+        run: python -c "import app.main; print('MS4 OK')"
+
+      - name: Connexion a Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.MARAM_DOCKERHUB_USERNAME }}
+          password: ${{ secrets.MARAM_DOCKERHUB_TOKEN }}
+
+      - name: Construire et pousser l'image Docker
+        uses: docker/build-push-action@v6
+        with:
+          context: Backend/microservices/ml-clustering-service
+          push: true
+          tags: |
+            ${{ secrets.MARAM_DOCKERHUB_USERNAME }}/ml-clustering-service:latest
+            ${{ secrets.MARAM_DOCKERHUB_USERNAME }}/ml-clustering-service:${{ github.sha }}
