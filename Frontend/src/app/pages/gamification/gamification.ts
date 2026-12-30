@@ -1,0 +1,2 @@
+import {Component,OnInit,inject,signal,computed} from '@angular/core'; import {CommonModule} from '@angular/common'; import {FormsModule} from '@angular/forms'; import {RouterLink} from '@angular/router'; import {ApiService,AgcpGroup,AgcpProject,Statistics} from '../../api.service';
+@Component({standalone:true,imports:[CommonModule,FormsModule,RouterLink],templateUrl:'./gamification.html'}) export class Gamification {}
