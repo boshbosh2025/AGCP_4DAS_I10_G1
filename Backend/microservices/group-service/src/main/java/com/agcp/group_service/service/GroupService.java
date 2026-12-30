@@ -6,6 +6,7 @@ import com.agcp.group_service.dto.MemberRequest;
 import com.agcp.group_service.dto.MembersRequest;
 import com.agcp.group_service.exception.BusinessRuleException;
 import com.agcp.group_service.exception.ResourceNotFoundException;
+import com.agcp.group_service.messaging.GroupEventPublisher;
 import com.agcp.group_service.model.Group;
 import com.agcp.group_service.model.GroupMember;
 import com.agcp.group_service.model.GroupStatus;
@@ -27,10 +28,13 @@ public class GroupService {
 
     private final GroupRepository groupRepository;
     private final ProjectService projectService;
+    private final GroupEventPublisher eventPublisher;      // RabbitMQ
 
-    public GroupService(GroupRepository groupRepository, ProjectService projectService) {
+    public GroupService(GroupRepository groupRepository, ProjectService projectService,
+                        GroupEventPublisher eventPublisher) {
         this.groupRepository = groupRepository;
         this.projectService = projectService;
+        this.eventPublisher = eventPublisher;
     }
 
     // ---------- lecture ----------
@@ -100,8 +104,12 @@ public class GroupService {
                     + " membres pour etre valide");
         }
         group.setStatus(GroupStatus.VALIDATED);
-        // Plus tard (RabbitMQ) : publier l'evenement GroupValidated ici
-        return groupRepository.save(group);
+        Group saved = groupRepository.save(group);
+
+        // Communication asynchrone : publier l'evenement APRES l'enregistrement.
+        // La reponse 200 n'attend pas que les consommateurs (gamification...) aient traite l'evenement.
+        eventPublisher.publishGroupValidated(saved);
+        return saved;
     }
 
     public void delete(String id) {
