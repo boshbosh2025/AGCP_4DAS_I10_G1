@@ -1,0 +1,71 @@
+
+services:
+
+  # Serveur Eureka
+  eureka-server:
+    image: agcp-eureka:1.0
+    ports:
+      - "8761:8761"
+    environment:
+      EUREKA_CLIENT_REGISTER_WITH_EUREKA: "false"
+      EUREKA_CLIENT_FETCH_REGISTRY: "false"
+    networks:
+      - agcp-network
+
+  # MS3 - Gestion des groupes
+  group-service:
+    image: agcp-group:1.0
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://host.docker.internal:27017/course_group_db
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      EUREKA_INSTANCE_HOSTNAME: group-service
+      SPRING_RABBITMQ_HOST: host.docker.internal
+      PROFILING_SERVICE_URL: http://host.docker.internal:8082
+    depends_on:
+      eureka-server:
+        condition: service_started
+    networks:
+      - agcp-network
+
+  # MS6 - Analytics
+  analytics-service:
+    image: agcp-analytics:1.0
+    ports:
+      - "8095:8095"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      EUREKA_INSTANCE_HOSTNAME: analytics-service
+      SPRING_RABBITMQ_HOST: host.docker.internal
+      PROFILING_SERVICE_URL: http://host.docker.internal:8082
+    depends_on:
+      eureka-server:
+        condition: service_started
+      group-service:
+        condition: service_started
+    networks:
+      - agcp-network
+
+  # API Gateway
+  api-gateway:
+    image: agcp-gateway:1.0
+    ports:
+      - "8080:8080"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    depends_on:
+      eureka-server:
+        condition: service_started
+      group-service:
+        condition: service_started
+      analytics-service:
+        condition: service_started
+    networks:
+      - agcp-network
+
+networks:
+  agcp-network:
+    driver: bridge
